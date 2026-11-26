@@ -1,0 +1,31 @@
+# Compiled Object files & Executables
+*.o
+*.obj
+*.exe
+*.out
+*.app
+
+# Build directories (CMake / Qt / Make)
+build/
+Build/
+bin/
+obj/
+debug/
+release/
+
+# Qt Creator & Qt specific local files
+*.pro.user
+*.pro.user.*
+CMakeLists.txt.user
+*.qbs.user
+.qmake.stash
+moc_*.cpp
+ui_*.h
+qrc_*.cpp
+
+# VS Code personal settings
+.vscode/
+
+# Windows system files
+Thumbs.db
+Desktop.ini
