@@ -99,7 +99,7 @@ dayman
 fe, fy
 yes
 ah
-e7na, ehna
+e7na, ehna, 27na
 5roga, 5rooga
 nro7, nero7, nroh
 sawa
@@ -139,3 +139,29 @@ gaya
 fare2
 far2a
 zeft
+5las, 5alas, khlas, khalas
+aha
+23mel
+23mely
+nafsak
+nafsek
+yekon, ykon
+maslan
+shorba
+sandwich
+bardan
+7aran
+lazem
+3aref
+beya5od
+ba2olak
+ba2olek
+yalahwi
+met2a5ar
+lol
+btw
+rbna, rabna, rabena
+m3ak, ma3ak
+m3aky, ma3aky
+3amatan
+wa2t
