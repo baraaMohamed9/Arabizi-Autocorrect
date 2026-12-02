@@ -1,23 +1,36 @@
 cmake_minimum_required(VERSION 3.16)
-project(MiniDatabase LANGUAGES CXX)
+project(ArabiziAutocorrect LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-set(CMAKE_AUTOMOC ON)
-set(CMAKE_AUTORCC ON)
-set(CMAKE_AUTOUIC ON)
-set(CMAKE_AUTOUIC_SEARCH_PATHS "${CMAKE_CURRENT_SOURCE_DIR}/src")
+add_library(arabizi_core
+    src/HashTable.cpp
+    src/SpellChecker.cpp
+    src/SpellChecker_autocomplete.cpp
+)
+target_include_directories(arabizi_core PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/include")
 
-find_package(Qt6 REQUIRED COMPONENTS Widgets)
+# add_executable(test_hashtable tests/test_hashtable.cpp)
+# target_link_libraries(test_hashtable PRIVATE arabizi_core)
 
-file(GLOB_RECURSE SOURCES "src/*.cpp" "src/*.ui")
-file(GLOB_RECURSE HEADERS "include/*.h" "include/*.hpp")
+find_package(Qt6 QUIET COMPONENTS Widgets)
+if(Qt6_FOUND AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/main.cpp")
+    set(CMAKE_AUTOMOC ON)
+    set(CMAKE_AUTORCC ON)
+    set(CMAKE_AUTOUIC ON)
+    set(CMAKE_AUTOUIC_SEARCH_PATHS "${CMAKE_CURRENT_SOURCE_DIR}/src")
 
-qt_add_executable(${PROJECT_NAME} ${SOURCES} ${HEADERS})
+    file(GLOB GUI_SOURCES "src/main.cpp" "src/MainWindow.cpp" "src/MainWindow.ui")
+    file(GLOB GUI_HEADERS "include/MainWindow.h")
 
-target_include_directories(${PROJECT_NAME} PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/include")
-target_link_libraries(${PROJECT_NAME} PRIVATE Qt6::Widgets)
+    qt_add_executable(${PROJECT_NAME} ${GUI_SOURCES} ${GUI_HEADERS})
+    target_link_libraries(${PROJECT_NAME} PRIVATE arabizi_core Qt6::Widgets)
 
-# Copy data/ into the build directory so relative paths work regardless of working directory
-file(COPY "${CMAKE_CURRENT_SOURCE_DIR}/data" DESTINATION "${CMAKE_CURRENT_BINARY_DIR}")
+    # Copy data/ next to the built executable after every build
+    add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E copy_directory
+        "${CMAKE_CURRENT_SOURCE_DIR}/data"
+        "$<TARGET_FILE_DIR:${PROJECT_NAME}>/data"
+    )
+endif()
