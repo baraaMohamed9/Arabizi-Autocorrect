@@ -1,217 +1,217 @@
-ok, okay, oki
-mabrok
-alf
-moot
-ya
-men, meen
-bara
-lw
-7d, hd, 7ad
-raye7, rayeh
-kman, kaman
-ana
-gama3a
-m3ah, ma3ah
-mmkn, momken
-2a5d
-keda, kda
-tkalm, tekalem
-2olt
-la, l2
-msh, mesh, m4
-3shan, 34an
-en
-el
-akl
-yala, yalla
-taree2
-shayef
-ento
-feen, fein
-w
-akal
-le7ad, le7ad
-delw2ti, delwa2ty
-mafish, mafeesh, mafi4
-shwya, showaya
-tb
-tayeb
-hagz
-nahrda, enharda
-mn
-mafrod, mafrood
-zolm
-kan
-yeksab
-kseb
-gnb, ganb, gamb
-helw, 7elw
-sana
-bardo
-a7la, ahla
-25od, 2a5od
-bokra
-bena, beena
-esboo3, esbo3
-shokran
-fteer
-basbosa, basboosa
-bas, bs
-f
-shabab, shbab, 4bab, 4abab
-3and
-sara7a
-3ayez
-mohem
-awi, 2wi
-eh
-leh
-ezay
-eshme3na
-ba2a, b2a
-eshta
-bda2
-nebda2
-hi
-ashtar, a4tar
-2w, aw
-guys
-wow
-donya, denya
-5er, 5eir, kher, kheir
-7sl, hsl, hasal, 7asal
-kanet
-howa
-heya
-homa
-2abl
-ba3d, b3d
-aktar
-a2al
-mawgod, mawgood
-mawgoda, mawgooda
-yeb3at
-kam
-m3, ma3
-3ady, 3adi
-aslan
-dayman
-fe, fy
-yes
-ah
-e7na, ehna, 27na
-5roga, 5rooga
-nro7, nero7, nroh
-sawa
-katab
-blash, bla4
-gameel
-zay, zy
-so2al
-kont
-lesa, lsa
-meeting
-hyeb2a
-sure
-no
-sa7, sah, s7
-hena, hna
-henak
-w, we
-wala, wla
-fate7, fateh
-ya3ny
-elly, ely
-7aga, haga
-7elwa, helwa
-gedan, gdan
-haro7, haroo7
-hagy
-ig
-mkan, makan
-event
-fo2
-ta7t, taht, t7t
-lama, lma
-da, dh
-gay, gai
-gaya
-fare2
-far2a
-zeft
-5las, 5alas, khlas, khalas
-aha
-23mel
-23mely
-nafsak
-nafsek
-yekon, ykon
-maslan
-shorba
-sandwich
-bardan
-7aran
-lazem
-3aref
-beya5od
-ba2olak
-ba2olek
-yalahwi
-met2a5ar
-lol
-btw
-rbna, rabna, rabena
-m3ak, ma3ak
-m3aky, ma3aky
-3amatan
-wa2t
-ma
-5aly, khaly
-garab, grab 
-3ando
-3andha
-menhom
-eereft, 3reft
-kolo
-ay
-la2y
-zyada
-walahy
-yaret
-moshkela, mo4kela
-yetsaraf
-bzbt, bezabt
-byfty
-kalam, klam
-3andy, aandy
-aywa
-khels
-felos, flos
-harefyan
-omal
-aalafekra, 3alafekra
-sayeb
-fahem 
-leena
-sab
-lwahdo, lwa7do
-gam3a
-ta2reeban
-tany
-net2abel
-no5rog
-netla3
-2orayeb
-b3eed
-ymeen
-shmal, 4mal
-mneen
-5aleena
-maako
-3ala, aala
-azon
-mota2aked
-rah, ra7
-rahet, re7et
-3afw, 3fw
-3amel, aamel
+ok 0
+mabrok 0
+alf 0
+moot 0
+ya 0
+men 0
+bara 0
+lw 0
+7d 0
+raye7 0
+kman 0
+ana 0
+gama3a 0
+m3ah 0
+mmkn 0
+2a5d 0
+keda 0
+tkalm 0
+2olt 0
+la 0
+msh 0
+3shan 0
+en 0
+el 0
+akl 0
+yala 0
+taree2 0
+shayef 0
+ento 0
+feen 0
+w 0
+akal 0
+le7ad 0
+delw2ti 0
+mafish 0
+shwya 0
+tb 0
+tayeb 0
+hagz 0
+nahrda 0
+mn 0
+mafrod 0
+zolm 0
+kan 0
+yeksab 0
+kseb 0
+gnb 0
+helw 0
+sana 0
+bardo 0
+a7la 0
+25od 0
+bokra 0
+bena 0
+esboo3 0
+shokran 0
+fteer 0
+basbosa 0
+bas 0
+f 0
+shabab 0
+3and 0
+sara7a 0
+3ayez 0
+mohem 0
+awi 0
+eh 0
+leh 0
+ezay 0
+eshme3na 0
+ba2a 0
+eshta 0
+bda2 0
+nebda2 0
+hi 0
+ashtar 0
+2w 0
+guys 0
+wow 0
+donya 0
+5er 0
+7sl 0
+kanet 0
+howa 0
+heya 0
+homa 0
+2abl 0
+ba3d 0
+aktar 0
+a2al 0
+mawgod 0
+mawgoda 0
+yeb3at 0
+kam 0
+m3 0
+3ady 0
+aslan 0
+dayman 0
+fe 0
+yes 0
+ah 0
+e7na 0
+5roga 0
+nro7 0
+sawa 0
+katab 0
+blash 0
+gameel 0
+zay 0
+so2al 0
+kont 0
+lesa 0
+meeting 0
+hyeb2a 0
+sure 0
+no 0
+sa7 0
+hena 0
+henak 0
+w 0
+wala 0
+fate7 0
+ya3ny 0
+elly 0
+7aga 0
+7elwa 0
+gedan 0
+haro7 0
+hagy 0
+ig 0
+mkan 0
+event 0
+fo2 0
+ta7t 0
+lama 0
+da 0
+gay 0
+gaya 0
+fare2 0
+far2a 0
+zeft 0
+5las 0
+aha 0
+23mel 0
+23mely 0
+nafsak 0
+nafsek 0
+yekon 0
+maslan 0
+shorba 0
+sandwich 0
+bardan 0
+7aran 0
+lazem 0
+3aref 0
+beya5od 0
+ba2olak 0
+ba2olek 0
+yalahwi 0
+met2a5ar 0
+lol 0
+btw 0
+rbna 0
+m3ak 0
+m3aky 0
+3amatan 0
+wa2t 0
+ma 0
+5aly 0
+garab 0
+3ando 0
+3andha 0
+menhom 0
+eereft 0
+kolo 0
+ay 0
+la2y 0
+zyada 0
+walahy 0
+yaret 0
+moshkela 0
+yetsaraf 0
+bzbt 0
+byfty 0
+kalam 0
+3andy 0
+aywa 0
+khels 0
+felos 0
+harefyan 0
+omal 0
+aalafekra 0
+sayeb 0
+fahem 0
+leena 0
+sab 0
+lwahdo 0
+gam3a 0
+ta2reeban 0
+tany 0
+net2abel 0
+no5rog 0
+netla3 0
+2orayeb 0
+b3eed 0
+ymeen 0
+shmal 0
+mneen 0
+5aleena 0
+maako 0
+3ala 0
+azon 0
+mota2aked 0
+rah 0
+rahet 0
+3afw 0
+3amel 0
