@@ -11,8 +11,8 @@ add_library(arabizi_core
 )
 target_include_directories(arabizi_core PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/include")
 
-# add_executable(test_hashtable tests/test_hashtable.cpp)
-# target_link_libraries(test_hashtable PRIVATE arabizi_core)
+add_executable(test_hashtable tests/test_hashtable.cpp)
+target_link_libraries(test_hashtable PRIVATE arabizi_core)
 
 find_package(Qt6 QUIET COMPONENTS Widgets)
 if(Qt6_FOUND AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/main.cpp")
