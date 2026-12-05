@@ -14,7 +14,7 @@ enum class WordStatus {
 struct Suggestion {
     std::string word;
     int frequency;
-    double score;
+    int score;
 };
 
 struct WordResult {
