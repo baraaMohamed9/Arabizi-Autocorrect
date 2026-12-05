@@ -25,8 +25,11 @@ if(Qt6_FOUND AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/UI/main.cpp")
     set(CMAKE_AUTOUIC ON)
     set(CMAKE_AUTOUIC_SEARCH_PATHS "${CMAKE_CURRENT_SOURCE_DIR}/UI")
 
-    file(GLOB GUI_SOURCES "UI/main.cpp" "UI/mainwindow.cpp" "UI/mainwindow.ui")
-    file(GLOB GUI_HEADERS "UI/mainwindow.h")
+    file(GLOB GUI_SOURCES "UI/main.cpp" "UI/mainwindow.cpp" "UI/mainwindow.ui" 
+        "UI/addword.cpp" "UI/deletewordwindow.cpp" "UI/preferredspellingwindow.cpp"
+        "UI/addword.ui" "UI/deletewordwindow.ui" "UI/preferredspellingwindow.ui")
+    file(GLOB GUI_HEADERS "UI/mainwindow.h" "UI/addword.h" "UI/deletewordwindow.h"
+     "UI/preferredspellingwindow.h")
 
     qt_add_executable(${PROJECT_NAME} ${GUI_SOURCES} ${GUI_HEADERS})
     target_link_libraries(${PROJECT_NAME} PRIVATE arabizi_core Qt6::Widgets)
