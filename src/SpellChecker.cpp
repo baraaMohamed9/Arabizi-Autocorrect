@@ -1,49 +1,293 @@
 #include "SpellChecker.h"
 #include <cctype>
+#include <fstream>
+#include <sstream>
+#include <algorithm>
+
+bool isValidSingleWord(const std::string& s) {
+    if (s.empty())
+        return false;
+
+    if (s.front() == '\'' || s.back() == '\'')
+        return false;
+
+    bool isValid = true;
+    bool hasNonDigit = false;
+
+    for (char c : s) {
+        if (!(std::isalnum(static_cast<unsigned char>(c)) || c == '\'')) {
+            isValid = false;
+            break;
+        }
+        
+        if (!std::isdigit(static_cast<unsigned char>(c)))
+            hasNonDigit = true;
+    }
+
+    return (isValid && hasNonDigit);
+}
+
+void finalizeToken (std::string& current, std::vector <std::string>& tokens) {
+    while (!current.empty() && current.front() == '\'')
+        current.erase(0, 1);
+    while (!current.empty() && current.back() == '\'')
+        current.pop_back();
+
+    if (current.empty())
+        return;
+
+    bool hasNonDigit = false;
+
+    for (char c : current) {
+        if (!std::isdigit(static_cast<unsigned char>(c))) {
+            hasNonDigit = true;
+            break;
+        }
+    }
+
+    if (hasNonDigit)
+        tokens.push_back(current);
+
+    current.clear();
+}
+
+void swapCand (Suggestion& a, Suggestion& b)
+{
+    Suggestion temp = a;
+    a = b;
+    b = temp;
+}
+
+void swapEntry (DictEntry& a, DictEntry& b)
+{
+    DictEntry temp = a;
+    a = b;
+    b = temp;
+}
+
+int editDistance(const std::string& a, const std::string& b)
+{
+    int m = static_cast<int>(a.size());
+    int n = static_cast<int>(b.size());
+
+    std::vector<std::vector<int>> dp(m + 1, std::vector<int>(n + 1, 0));
+
+    for (int i = 0; i <= m; i++)
+        dp[i][0] = i;
+    for (int j = 0; j <= n; j++)
+        dp[0][j] = j;
+
+    for (int i = 1; i <= m; i++) {
+        for (int j = 1; j <= n; j++) {
+            if (a[i - 1] == b[j - 1]) {
+                dp[i][j] = dp[i - 1][j - 1];
+            } else {
+                int delOp = dp[i - 1][j];
+                int insOp = dp[i][j - 1];
+                int subOp = dp[i - 1][j - 1];
+                dp[i][j] = 1 + std::min({delOp, insOp, subOp});
+            }
+        }
+    }
+
+    return dp[m][n];
+}
 
 LoadResult SpellChecker::loadDictionary (const std::string& path)
 {
-    return {};
+    std::ifstream inFile (path);
+    if (!inFile.is_open())
+        return {false, 0, 0, "Could not open dictionary file."};
+
+    int loaded = 0;
+    int skipped = 0;
+    std::string line;
+
+    while (std::getline(inFile, line)) {
+        if (line.find_first_not_of(" \t\r\n") == std::string::npos)
+            continue;
+
+        std::istringstream iss(line);
+        std::string word;
+        int freq;
+        std::string extra;
+
+        if (!(iss >> word >> freq) || (iss >> extra) || freq < 1 || !isValidSingleWord(word)) {
+            skipped++;
+            continue;
+        }
+
+        std::string low = "";
+        for (char raw : word) {
+            char c = std::tolower(static_cast<unsigned char>(raw));
+            low += c;
+        }
+
+        if (table_.insert({low, normalize(word), freq}))
+            loaded++;
+        else
+            skipped++;
+    }
+
+    return {true, loaded, skipped, ""};
 }
 
 OpStatus SpellChecker::saveDictionary (const std::string& path) const
 {
-    return {};
-}
+    std::ofstream outFile (path);
+    if (!outFile.is_open())
+        return {false, "Could not open file for  writing."};
 
-SentenceResult SpellChecker::checkSentence (const std::string& line)
-{
-    return {};
-}
+    std::vector <DictEntry> entries = table_.getAllEntries();
 
-FileCheckResult SpellChecker::checkFile (const std::string& path)
-{
-    return {};
+    for (const DictEntry& entry : entries)
+        outFile << entry.preferredSpelling << " " << entry.frequency << '\n';
+
+    return {true, "File saved successfully."};
 }
 
 std::vector <Suggestion> SpellChecker::getSuggestions (const std::string& token) const
 {
-    return {};
+    std::vector <DictEntry> entries = table_.getAllEntries();
+    std::string normInput = normalize(token);
+    std::vector <Suggestion> candidates;
+
+    for (const DictEntry& entry : entries) {
+        int score = editDistance(normInput, entry.normalizedForm);
+        if (score <= 2)
+            candidates.push_back({entry.preferredSpelling, entry.frequency, score});
+    }
+
+    sortSuggestions (candidates);
+
+    std::vector <Suggestion> validCandidates;
+    int size = (candidates.size() > 5) ? 5 : candidates.size();
+    
+    for (int i = 0; i < size; i++)
+        validCandidates.push_back(candidates[i]);
+
+    return validCandidates;
+}
+
+SentenceResult SpellChecker::checkSentence (const std::string& line)
+{
+    std::vector <std::string> tokens = tokenize (line);
+    std::vector <WordResult> results;
+    
+    for (std::string t : tokens) {
+        DictEntry* exactMatch = table_.findExact(t, normalize(t));
+        if (exactMatch) {
+            exactMatch -> frequency++;
+            results.push_back({t, WordStatus::Correct, exactMatch -> preferredSpelling, {}});
+            continue;
+        }
+
+        DictEntry* variantMatch = table_.findByNormalized(normalize(t));
+        if (variantMatch) {
+            variantMatch -> frequency++;
+            results.push_back({t, WordStatus::Variant, variantMatch -> preferredSpelling, {}});
+            continue;
+        }
+
+        std::vector <Suggestion> suggestions = getSuggestions(t);
+        results.push_back({t, WordStatus::Unknown, "", suggestions});
+    }
+
+    return {line, results};
+}
+
+FileCheckResult SpellChecker::checkFile (const std::string& path)
+{
+    std::ifstream inFile (path);
+    if (!inFile.is_open())
+        return {false, "Could not open the file.", {}};
+    
+    std::string line;
+    std::vector <SentenceResult> sentences;
+    while (std::getline(inFile, line)) {
+        if (line.find_first_not_of(" \t\r\n") == std::string::npos)
+            continue;
+        sentences.push_back(checkSentence(line));
+    }
+
+    return {true, "", sentences};
 }
 
 OpStatus SpellChecker::addWord (const std::string& spelling, int frequency)
 {
-    return {};
+    if (frequency < 1)
+        return {false, "Frequency is less than one."};
+    
+    if (!isValidSingleWord(spelling))
+        return {false, "The word has to be a single valid token."};
+
+    std::string low = "";
+    for (char raw : spelling) {
+        char c = std::tolower(static_cast<unsigned char>(raw));
+        low += c;
+    }
+    
+    DictEntry entry = {low, normalize (spelling), frequency};
+
+    if (!table_.insert(entry))
+        return {false, "This word already exists."};
+
+    return {true, "Word added successfully."};
 }
 
 OpStatus SpellChecker::deleteWord (const std::string& spelling)
 {
-    return {};
+    std::string low = "";
+    for (char raw : spelling) {
+        char c = std::tolower(static_cast<unsigned char>(raw));
+        low += c;
+    }
+
+    if (table_.remove(low, normalize(spelling)))
+        return {true, "Word removed successfully."};
+    else
+        return {false, "This word does not exist. Deletion failed."};
 }
 
 OpStatus SpellChecker::updatePreferredSpelling (const std::string& oldSpelling, const std::string& newSpelling)
 {
-    return {};
+    if (!isValidSingleWord(newSpelling))
+        return {false, "The new spelling has to be a single valid token."};
+
+    std::string oldLow = "";
+    for (char raw : oldSpelling) {
+        char c = std::tolower(static_cast<unsigned char>(raw));
+        oldLow += c;
+    }
+
+    std::string newLow = "";
+    for (char raw : newSpelling) {
+        char c = std::tolower(static_cast<unsigned char>(raw));
+        newLow += c;
+    }
+
+    DictEntry* oldEntry = table_.findExact(oldLow, normalize(oldSpelling));
+
+    if (!oldEntry)
+        return {false, "This old spelling does not exist."};
+
+    int oldFreq = oldEntry->frequency;
+
+    DictEntry* findNew = table_.findExact(newLow, normalize(newSpelling));
+
+    if (findNew) {
+        return {false, "This new spelling already exists."};
+    }
+
+    deleteWord (oldLow);
+    DictEntry newEntry = {newLow, normalize(newSpelling), oldFreq};
+    table_.insert (newEntry);
+    return {true, "Spelling updated successfully."};
 }
 
 TableStats SpellChecker::getTableStats () const
 {
-    return {};
+    return table_.getStats();
 }
 
 std::string SpellChecker::normalize(const std::string& word)
@@ -51,7 +295,6 @@ std::string SpellChecker::normalize(const std::string& word)
     if (word.empty())
         return "";
 
-    int length = word.length();
     std::string s1 = "";
 
     for (char raw : word) {
@@ -102,30 +345,6 @@ std::string SpellChecker::normalize(const std::string& word)
     return s3;
 }
 
-void finalizeToken (std::string& current, std::vector <std::string>& tokens) {
-    while (!current.empty() && current.front() == '\'')
-        current.erase(0, 1);
-    while (!current.empty() && current.back() == '\'')
-        current.pop_back();
-
-    if (current.empty())
-        return;
-
-    bool hasNonDigit = false;
-
-    for (char c : current) {
-        if (!std::isdigit(static_cast<unsigned char>(c))) {
-            hasNonDigit = true;
-            break;
-        }
-    }
-
-    if (hasNonDigit)
-        tokens.push_back(current);
-
-    current.clear();
-}
-
 std::vector <std::string> SpellChecker::tokenize (const std::string& line)
 {
     std::vector<std::string> tokens;
@@ -147,10 +366,36 @@ std::vector <std::string> SpellChecker::tokenize (const std::string& line)
 
 void SpellChecker::sortSuggestions (std::vector <Suggestion>& v)
 {
-    
+    int size = v.size();
+
+    for (int i = 0; i + 1 < size; i++) {
+        for (int j = i + 1; j < size; j++) {
+            if (v[i].score > v[j].score)
+                swapCand(v[i], v[j]);
+            else if (v[i].score == v[j].score) {
+                if (v[i].frequency < v[j].frequency)
+                    swapCand(v[i], v[j]);
+                else if (v[i].frequency == v[j].frequency) {
+                    if (v[i].word > v[j].word)
+                        swapCand(v[i], v[j]);
+                }
+            }
+        }
+    }
 }
 
 void SpellChecker::sortEntriesByFrequency (std::vector <DictEntry>& v)
 {
+    int size = v.size();
 
+    for (int i = 0; i + 1 < size; i++) {
+        for (int j = i + 1; j < size; j++) {
+            if (v[i].frequency < v[j].frequency)
+                swapEntry(v[i], v[j]);
+            else if (v[i].frequency == v[j].frequency) {
+                if (v[i].preferredSpelling > v[j].preferredSpelling)
+                    swapEntry(v[i], v[j]);
+                }
+        }
+    }
 }
