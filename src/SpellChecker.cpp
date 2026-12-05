@@ -1,14 +1,106 @@
 #include "SpellChecker.h"
 #include <cctype>
+#include <fstream>
+#include <sstream>
+
+bool isValidSingleWord(const std::string& s) {
+    if (s.empty())
+        return false;
+
+    if (s.front() == '\'' || s.back() == '\'')
+        return false;
+
+    bool isValid = true;
+    bool hasNonDigit = false;
+
+    for (char c : s) {
+        if (!(std::isalnum(static_cast<unsigned char>(c)) || c == '\'')) {
+            isValid = false;
+            break;
+        }
+        
+        if (!std::isdigit(static_cast<unsigned char>(c)))
+            hasNonDigit = true;
+    }
+
+    return (isValid && hasNonDigit);
+}
+
+void finalizeToken (std::string& current, std::vector <std::string>& tokens) {
+    while (!current.empty() && current.front() == '\'')
+        current.erase(0, 1);
+    while (!current.empty() && current.back() == '\'')
+        current.pop_back();
+
+    if (current.empty())
+        return;
+
+    bool hasNonDigit = false;
+
+    for (char c : current) {
+        if (!std::isdigit(static_cast<unsigned char>(c))) {
+            hasNonDigit = true;
+            break;
+        }
+    }
+
+    if (hasNonDigit)
+        tokens.push_back(current);
+
+    current.clear();
+}
 
 LoadResult SpellChecker::loadDictionary (const std::string& path)
 {
-    return {};
+    std::ifstream inFile (path);
+    if (!inFile.is_open())
+        return {false, 0, 0, "Could not open dictionary file."};
+
+    int loaded = 0;
+    int skipped = 0;
+    std::string line;
+
+    while (std::getline(inFile, line)) {
+        if (line.find_first_not_of(" \t\r\n") == std::string::npos)
+            continue;
+
+        std::istringstream iss(line);
+        std::string word;
+        int freq;
+        std::string extra;
+
+        if (!(iss >> word >> freq) || (iss >> extra) || freq < 1 || !isValidSingleWord(word)) {
+            skipped++;
+            continue;
+        }
+
+        std::string low = "";
+        for (char raw : word) {
+            char c = std::tolower(static_cast<unsigned char>(raw));
+            low += c;
+        }
+
+        if (table_.insert({low, normalize(word), freq}))
+            loaded++;
+        else
+            skipped++;
+    }
+
+    return {true, loaded, skipped, ""};
 }
 
 OpStatus SpellChecker::saveDictionary (const std::string& path) const
 {
-    return {};
+    std::ofstream outFile (path);
+    if (!outFile.is_open())
+        return {false, "Could not open file for  writing."};
+
+    std::vector <DictEntry> entries = table_.getAllEntries();
+
+    for (const DictEntry& entry : entries)
+        outFile << entry.preferredSpelling << " " << entry.frequency << '\n';
+
+    return {true, "File saved successfully."};
 }
 
 SentenceResult SpellChecker::checkSentence (const std::string& line)
@@ -28,17 +120,74 @@ std::vector <Suggestion> SpellChecker::getSuggestions (const std::string& token)
 
 OpStatus SpellChecker::addWord (const std::string& spelling, int frequency)
 {
-    return {};
+    if (frequency < 1)
+        return {false, "Frequency is less than one."};
+    
+    if (!isValidSingleWord(spelling))
+        return {false, "The word has to be a single valid token."};
+
+    std::string low = "";
+    for (char raw : spelling) {
+        char c = std::tolower(static_cast<unsigned char>(raw));
+        low += c;
+    }
+    
+    DictEntry entry = {low, normalize (spelling), frequency};
+
+    if (!table_.insert(entry))
+        return {false, "This word already exists."};
+
+    return {true, "Word added successfully."};
 }
 
 OpStatus SpellChecker::deleteWord (const std::string& spelling)
 {
-    return {};
+    std::string low = "";
+    for (char raw : spelling) {
+        char c = std::tolower(static_cast<unsigned char>(raw));
+        low += c;
+    }
+
+    if (table_.remove(low, normalize(spelling)))
+        return {true, "Word removed successfully."};
+    else
+        return {false, "This word does not exist. Deletion failed."};
 }
 
 OpStatus SpellChecker::updatePreferredSpelling (const std::string& oldSpelling, const std::string& newSpelling)
 {
-    return {};
+    if (!isValidSingleWord(newSpelling))
+        return {false, "The new spelling has to be a single valid token."};
+
+    std::string oldLow = "";
+    for (char raw : oldSpelling) {
+        char c = std::tolower(static_cast<unsigned char>(raw));
+        oldLow += c;
+    }
+
+    std::string newLow = "";
+    for (char raw : newSpelling) {
+        char c = std::tolower(static_cast<unsigned char>(raw));
+        newLow += c;
+    }
+
+    DictEntry* oldEntry = table_.findExact(oldLow, normalize(oldSpelling));
+
+    if (!oldEntry)
+        return {false, "This old spelling does not exist."};
+
+    int oldFreq = oldEntry->frequency;
+
+    DictEntry* findNew = table_.findExact(newLow, normalize(newSpelling));
+
+    if (findNew) {
+        return {false, "This new spelling already exists."};
+    }
+
+    deleteWord (oldLow);
+    DictEntry newEntry = {newLow, normalize(newSpelling), oldFreq};
+    table_.insert (newEntry);
+    return {true, "Spelling updated successfully."};
 }
 
 TableStats SpellChecker::getTableStats () const
@@ -100,30 +249,6 @@ std::string SpellChecker::normalize(const std::string& word)
             c = 'o';
 
     return s3;
-}
-
-void finalizeToken (std::string& current, std::vector <std::string>& tokens) {
-    while (!current.empty() && current.front() == '\'')
-        current.erase(0, 1);
-    while (!current.empty() && current.back() == '\'')
-        current.pop_back();
-
-    if (current.empty())
-        return;
-
-    bool hasNonDigit = false;
-
-    for (char c : current) {
-        if (!std::isdigit(static_cast<unsigned char>(c))) {
-            hasNonDigit = true;
-            break;
-        }
-    }
-
-    if (hasNonDigit)
-        tokens.push_back(current);
-
-    current.clear();
 }
 
 std::vector <std::string> SpellChecker::tokenize (const std::string& line)
