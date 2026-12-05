@@ -3,14 +3,14 @@
 HashTable::HashTable(int initialSize)
 {
     if (initialSize <= 0)
-        initialSize = 503;
+        initialSize = 503;  // default size
 
-    slots_.resize(initialSize);
+    slots_.resize(initialSize); // resize in case table needs adjusting
 }
 
 bool HashTable::insert (const DictEntry& entry)
 {
-    if (entry.frequency < 1)
+    if (entry.frequency < 1)  // reject non-positive frequencies
         return false;
     
     double loadFactor = static_cast<double>(activeCount_ + tombstoneCount_) / slots_.size();
@@ -19,10 +19,11 @@ bool HashTable::insert (const DictEntry& entry)
         resize();
     
     int size = slots_.size();
-    int home = hash(entry.normalizedForm);
+    int home = hash(entry.normalizedForm); // Hashes all variants to the same slot based on normal form
     int firstDeleted = -1;
     int emptySlot = -1;
 
+    // Linear probing
     for (int i = 0; i < size; i++) {
         int idx = (home + i) % size;
 
@@ -74,6 +75,7 @@ bool HashTable::remove (const std::string& preferred, const std::string& normali
     return false;
 }
 
+// Finds an exact match of an entry
 DictEntry* HashTable::findExact(const std::string& preferred, const std::string& normalized)
 {
     int home = hash(normalized);
@@ -96,6 +98,7 @@ DictEntry* HashTable::findExact(const std::string& preferred, const std::string&
     return nullptr;
 }
 
+// Finds an entry using its normalized form
 DictEntry* HashTable::findByNormalized(const std::string& normalized)
 {
     int home = hash(normalized);
@@ -111,17 +114,18 @@ DictEntry* HashTable::findByNormalized(const std::string& normalized)
 
         if (slot->frequency >= 1 && slot->normalizedForm == normalized) {
             if (bestMatch == nullptr)
-                bestMatch = slot;
+              bestMatch = slot; // Choose first equivalent result if best match is not assigned
             else if (slot->frequency > bestMatch->frequency)
-                bestMatch = slot;
+              bestMatch = slot; // Yeild for higher frequency since it has higher chances of matching
             else if (slot->frequency == bestMatch->frequency && slot->preferredSpelling < bestMatch->preferredSpelling)
-                bestMatch = slot;
+              bestMatch = slot; // A perfect match for frequency and normalized form
         }
     }
 
     return bestMatch;
 }
 
+// Retrieve all entries in the table
 std::vector <DictEntry> HashTable::getAllEntries() const
 {
     std::vector <DictEntry> entries;
@@ -139,9 +143,11 @@ std::vector <DictEntry> HashTable::getAllEntries() const
 
 TableStats HashTable::getStats() const
 {
+    // Record current stats
     TableStats tableStats;
     tableStats.wordCount = activeCount_;
     tableStats.tableSize = slots_.size();
+    // Only the load factor of actual active word is needed, tombstone count is not included
     tableStats.loadFactor = (tableStats.tableSize > 0) ? static_cast<double>(activeCount_) / tableStats.tableSize : 0.0;
     tableStats.totalCollisions = collisions_;
 
@@ -149,12 +155,14 @@ TableStats HashTable::getStats() const
     tableStats.maxProbes = 0;
     long totalProbes = 0;
 
+    // Counts the number of probes
     for (int i = 0; i < tableStats.tableSize; i++) {
         if (slots_[i].frequency > 0) {
             int home = hash(slots_[i].normalizedForm);
             int probes = 1 + (i - home + tableStats.tableSize) % tableStats.tableSize;
             totalProbes += probes;
             
+            // increase number of probes if needed
             if (probes > tableStats.maxProbes)
                 tableStats.maxProbes = probes;
         }
@@ -166,6 +174,7 @@ TableStats HashTable::getStats() const
     return tableStats;
 }
 
+// 
 int HashTable::hash (const std::string& key) const
 {
     unsigned long long hash = 0;
@@ -178,6 +187,8 @@ int HashTable::hash (const std::string& key) const
     return hash;
 }
 
+// Finds the next prime number to find a new proper size
+// for the table on resizing
 int HashTable::nextPrime (int n) const
 {
     if (n <= 2)
@@ -202,6 +213,9 @@ int HashTable::nextPrime (int n) const
     }
 }
 
+// Expands table size once load factor is hit (>= 0.7)
+// declares a new slots table and starts inserting old entries 
+// into the new table according to the new size
 void HashTable::resize ()
 {
     int newSize = nextPrime(2 * slots_.size() + 1);
