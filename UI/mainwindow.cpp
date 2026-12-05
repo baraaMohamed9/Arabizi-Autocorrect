@@ -6,8 +6,8 @@
 #include "deletewordwindow.h"
 #include "preferredspellingwindow.h"
 
-MainWindow::MainWindow(QWidget *parent)
-    : QMainWindow(parent), ui(new Ui::MainWindow) {
+MainWindow::MainWindow(SpellChecker * & checker, QWidget * parent)
+    : QMainWindow(parent), ui(new Ui::MainWindow), checker_(checker) {
   ui->setupUi(this);
 
   // set up ui components

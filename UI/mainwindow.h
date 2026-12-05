@@ -1,6 +1,7 @@
 #ifndef MAINWINDOW_H
 #define MAINWINDOW_H
 
+#include "SpellChecker.h"
 #include <QMainWindow>
 
 QT_BEGIN_NAMESPACE
@@ -13,7 +14,7 @@ class MainWindow : public QMainWindow {
   Q_OBJECT
 
 public:
-  explicit MainWindow(QWidget *parent = nullptr);
+  explicit MainWindow(SpellChecker* &checker, QWidget *parent = nullptr);
   ~MainWindow() override;
 
 private slots:
@@ -36,7 +37,8 @@ private slots:
 
   void on_nextBtn_clicked();
 
-  private:
+private:
   Ui::MainWindow *ui;
+  SpellChecker * checker_;
 };
 #endif // MAINWINDOW_H
