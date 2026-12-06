@@ -3,6 +3,7 @@
 
 #include "SpellChecker.h"
 #include <QMainWindow>
+#include <sstream>
 
 QT_BEGIN_NAMESPACE
 namespace Ui {
@@ -16,6 +17,8 @@ class MainWindow : public QMainWindow {
 public:
   explicit MainWindow(SpellChecker* &checker, QWidget *parent = nullptr);
   ~MainWindow() override;
+
+  void displayCheckResults();
 
 private slots:
 
@@ -40,5 +43,8 @@ private slots:
 private:
   Ui::MainWindow *ui;
   SpellChecker * checker_;
+  SentenceResult checkResult;
+  std::vector<std::string> userWords;
+  int resultIndex= 0;
 };
 #endif // MAINWINDOW_H

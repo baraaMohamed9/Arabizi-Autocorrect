@@ -177,7 +177,7 @@
      </rect>
     </property>
     <property name="text">
-     <string>The word is: </string>
+     <string>The word is:</string>
     </property>
    </widget>
    <widget class="QPushButton" name="nextBtn">

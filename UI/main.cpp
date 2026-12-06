@@ -5,6 +5,7 @@
 #include <QDir>
 #include <qcoreapplication.h>
 #include <QMessageBox>
+#include <QDebug>
 
 int main(int argc, char *argv[]) {
 
@@ -19,6 +20,9 @@ int main(int argc, char *argv[]) {
 
   auto result = SP->loadDictionary(dictionaryPath.toStdString());
 
+  qDebug() << "Path:" << dictionaryPath;
+  qDebug() << "Loaded:" << result.loaded << "Skipped:" << result.skippedCount;
+  
   if(!result.ok){
     QMessageBox::critical(nullptr, "Error", "Could not load the dictionary.");
     return 1;
