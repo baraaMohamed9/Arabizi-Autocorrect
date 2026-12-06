@@ -62,7 +62,7 @@ void MainWindow::on_checkspellRB_toggled(bool checked) {
 void MainWindow::handleIncomplete(const QString &text) {}
 
 void MainWindow::on_actionAdd_new_Word_triggered() {
-  AddWord *AW = new AddWord(this);
+  AddWord *AW = new AddWord(checker_, this);
   AW->show();
 }
 
