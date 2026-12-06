@@ -1,0 +1,153 @@
+#include "mainwindow.h"
+#include "SpellChecker.h"
+#include "ui_mainwindow.h"
+#include <algorithm>
+#include <cstddef>
+#include <istream>
+#include <iterator>
+#include <qabstractbutton.h>
+#include <qlineedit.h>
+#include <sstream>
+#include <string>
+#include <vector>
+
+#include "addword.h"
+#include "deletewordwindow.h"
+#include "preferredspellingwindow.h"
+
+MainWindow::MainWindow(SpellChecker *&checker, QWidget *parent)
+    : QMainWindow(parent), ui(new Ui::MainWindow), checker_(checker) {
+  ui->setupUi(this);
+
+  // set up ui components
+  setWindowTitle("Arabizi");
+  ui->suggestionGBox->setHidden(true);
+  ui->checkerLabel->setHidden(true);
+  ui->statusLabel->setHidden(true);
+  ui->nextBtn->setHidden(true);
+  ui->prvBtn->setHidden(true);
+  ui->chkBtn->setHidden(true);
+
+  // connect signals
+  connect(ui->usrInputLE, &QLineEdit::textChanged, this,
+          &MainWindow::handleIncomplete);
+}
+
+MainWindow::~MainWindow() { delete ui; }
+
+void MainWindow::on_autocorrectRB_toggled(bool checked) {
+  // Ensure uncessary widgets are hidden
+  ui->checkerLabel->setHidden(true);
+  ui->statusLabel->setHidden(true);
+  ui->currentWrdcheck->setHidden(true);
+  ui->nextBtn->setHidden(true);
+  ui->prvBtn->setHidden(true);
+  ui->chkBtn->setHidden(true);
+
+  // Show necessary widgets
+  ui->suggestionGBox->setVisible(true);
+}
+
+void MainWindow::on_checkspellRB_toggled(bool checked) {
+  // Ensure unecssary widgets aren't visible
+  ui->suggestionGBox->setHidden(true);
+
+  // Show needed widgets
+  ui->checkerLabel->setVisible(true);
+  ui->statusLabel->setVisible(true);
+  ui->currentWrdcheck->setVisible(true);
+  ui->chkBtn->setVisible(true);
+}
+
+void MainWindow::handleIncomplete(const QString &text) {}
+
+void MainWindow::on_actionAdd_new_Word_triggered() {
+  AddWord *AW = new AddWord(checker_, this);
+  AW->show();
+}
+
+void MainWindow::on_actionDelete_Word_triggered() {
+  DeleteWordWindow *DW = new DeleteWordWindow(this);
+  DW->show();
+}
+
+void MainWindow::on_actionChange_Spelling_triggered() {
+  PreferredSpellingWindow *PS = new PreferredSpellingWindow(this);
+  PS->show();
+}
+
+void MainWindow::on_chkBtn_clicked() {
+  // Load results & Filter out input
+  std::string userInput = ui->usrInputLE->text().toStdString();
+  if (!userInput.empty()) {
+    // Filterate input word by word
+    std::istringstream input(userInput);
+    std::istream_iterator<std::string> first(input), last;
+    userWords.assign(first, last);
+
+    // Process results
+    checkResult = checker_->checkSentence(userInput);
+    resultIndex = 0;
+
+    // Display them
+    displayCheckResults();
+
+    // Update dictionary
+  }
+}
+
+void MainWindow::on_prvBtn_clicked() {
+  if (resultIndex > 0) {
+    resultIndex--;
+  }
+  displayCheckResults();
+}
+
+void MainWindow::on_nextBtn_clicked() {
+  // Word limit gaurd
+  if (resultIndex + 1 < static_cast<int>(checkResult.words.size())) {
+    resultIndex++;
+    displayCheckResults();
+  }
+}
+
+void MainWindow::displayCheckResults() {
+  // Check if input is valid
+  int count =
+      static_cast<int>(std::min(userWords.size(), checkResult.words.size()));
+  bool valid = resultIndex >= 0 and resultIndex < count;
+
+  // Allow user to traverse results while not breaking logic
+  ui->prvBtn->setVisible(valid and resultIndex > 0);
+  ui->nextBtn->setVisible(valid and resultIndex + 1 < count);
+
+  // Set up suggestion buttons
+  QAbstractButton *buttons[] = {ui->word1Btn, ui->word2Btn, ui->word3Btn,
+                                ui->word4Btn, ui->word5Btn};
+  for(auto *button: buttons)
+    button->setVisible(false);
+
+  // Display status only if a result is valid to check
+  if (!valid){
+    ui->currentWrdcheck->clear();
+    ui->statusLabel->setText("Can't check");
+    return;
+  }
+
+  // Display current word
+  ui->currentWrdcheck->setText(QString::fromStdString(userWords.at(resultIndex)));
+  WordResult crrntResult = checkResult.words.at(resultIndex);
+
+  if (crrntResult.status == WordStatus::Correct) {
+    ui->statusLabel->setText("The word is: correct");
+  } else if (crrntResult.status == WordStatus::Variant) {
+    ui->statusLabel->setText("The word is: a variant of " +
+                             QString::fromStdString(crrntResult.preferred));
+  } else if (crrntResult.status == WordStatus::Unknown) {
+    ui->statusLabel->setText("The word is: unknown");
+    for(std::size_t i = 0; i < 3 and i < crrntResult.suggestions.size(); i++){
+      buttons[i]->setText(QString::fromStdString(crrntResult.suggestions[i].word));
+      buttons[i]->setVisible(true);
+    }
+  }
+}

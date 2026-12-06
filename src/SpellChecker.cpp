@@ -4,6 +4,8 @@
 #include <sstream>
 #include <algorithm>
 
+// Validates whether this is one single word or not
+// in order to avoid adding two words into one entry
 bool isValidSingleWord(const std::string& s) {
     if (s.empty())
         return false;
@@ -14,7 +16,7 @@ bool isValidSingleWord(const std::string& s) {
     bool isValid = true;
     bool hasNonDigit = false;
 
-    for (char c : s) {
+    for (char c : s) {  // Rejects any punctuation if it's not a letter or number
         if (!(std::isalnum(static_cast<unsigned char>(c)) || c == '\'')) {
             isValid = false;
             break;
@@ -24,6 +26,8 @@ bool isValidSingleWord(const std::string& s) {
             hasNonDigit = true;
     }
 
+    // Records the status of an entry of whether it's actually
+    // a valid word and if it has any numeric letters
     return (isValid && hasNonDigit);
 }
 
@@ -51,6 +55,8 @@ void finalizeToken (std::string& current, std::vector <std::string>& tokens) {
     current.clear();
 }
 
+// Swappers
+
 void swapCand (Suggestion& a, Suggestion& b)
 {
     Suggestion temp = a;
@@ -65,6 +71,8 @@ void swapEntry (DictEntry& a, DictEntry& b)
     b = temp;
 }
 
+// Returns the 'distance' (how close is one word to another) in order to evaluate
+// how close is an unknown (or incomplete) word to any entry in the dictionary
 int editDistance(const std::string& a, const std::string& b)
 {
     int m = static_cast<int>(a.size());
