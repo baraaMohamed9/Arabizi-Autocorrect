@@ -32,11 +32,20 @@ MainWindow::MainWindow(SpellChecker *&checker, QWidget *parent)
   // connect signals
   connect(ui->usrInputLE, &QLineEdit::textChanged, this,
           &MainWindow::handleIncomplete);
+
+  // Set up shared slot for buttons
+  QAbstractButton *suggestionButtons[] = {
+      ui->word1Btn, ui->word2Btn, ui->word3Btn, ui->word4Btn, ui->word5Btn};
+
+  for (QAbstractButton *button : suggestionButtons) {
+    connect(button, &QAbstractButton::clicked, this,
+            [this, button]() { applySuggestion(button->text()); });
+  }
 }
 
 MainWindow::~MainWindow() { delete ui; }
 
-void MainWindow::on_autocorrectRB_toggled(bool checked) {
+void MainWindow::on_autocompleteRB_toggled(bool checked) {
   // Ensure uncessary widgets are hidden
   ui->checkerLabel->setHidden(true);
   ui->currentWrdcheck->setHidden(true);
@@ -62,11 +71,12 @@ void MainWindow::on_checkspellRB_toggled(bool checked) {
 }
 
 void MainWindow::handleIncomplete(const QString &text) {
-  if(!ui->autocorrectRB->isChecked()){
+  if(!ui->autocompleteRB->isChecked()){
     return;
   }
   if(text.isEmpty() or text.endsWith(' ')){
     ui->statusLabel->setText("Nothing to check yet"); 
+    showSuggestions({});
     return;
   }
 
@@ -107,7 +117,10 @@ void MainWindow::on_chkBtn_clicked() {
 
     // Update dictionary
   }
-  ui->statusLabel->setText("There's nothing to check");
+  else{
+    ui->statusLabel->setText("There's nothing to check");
+    showSuggestions({});
+  }
 }
 
 void MainWindow::on_prvBtn_clicked() {
@@ -126,6 +139,9 @@ void MainWindow::on_nextBtn_clicked() {
 }
 
 void MainWindow::displayCheckResults() {
+  // Hide suggestion buttons
+  showSuggestions({});
+
   // Check if input is valid
   int count =
       static_cast<int>(std::min(userWords.size(), checkResult.words.size()));
@@ -153,6 +169,7 @@ void MainWindow::displayCheckResults() {
                              QString::fromStdString(crrntResult.preferred));
   } else if (crrntResult.status == WordStatus::Unknown) {
     ui->statusLabel->setText("The word is: unknown");
+    ui->suggestionGBox->setVisible(true);
     showSuggestions(crrntResult.suggestions);
   }
 }
@@ -167,4 +184,14 @@ void MainWindow::showSuggestions(const std::vector<Suggestion> & suggestions){
     if(hasSuggestion)
       buttons[i]->setText(QString::fromStdString(suggestions[i].word));
   }     
+}
+
+void MainWindow::applySuggestion(const QString &word){
+  if(ui->autocompleteRB->isChecked()){
+    // Replace the unfinished word with chosen suggestion
+    QString text = ui->usrInputLE->text();
+    int lastSpace = text.lastIndexOf(' ');
+    ui->usrInputLE->setText(text.left(lastSpace + 1)+ word + " ");
+    return;
+  }
 }
