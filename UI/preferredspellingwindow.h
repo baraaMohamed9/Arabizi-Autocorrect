@@ -16,6 +16,9 @@ public:
     explicit PreferredSpellingWindow(SpellChecker* &checker, QWidget *parent = nullptr);
     ~PreferredSpellingWindow();
 
+private slots:
+    void on_confirmBtn_clicked();
+
 private:
     Ui::PreferredSpellingWindow *ui;
     SpellChecker * checker_;
