@@ -7,6 +7,7 @@
 #include <iterator>
 #include <qabstractbutton.h>
 #include <qlineedit.h>
+#include <qobject.h>
 #include <sstream>
 #include <string>
 #include <vector>
@@ -31,14 +32,22 @@ MainWindow::MainWindow(SpellChecker *&checker, QWidget *parent)
   // connect signals
   connect(ui->usrInputLE, &QLineEdit::textChanged, this,
           &MainWindow::handleIncomplete);
+
+  // Set up shared slot for buttons
+  QAbstractButton *suggestionButtons[] = {
+      ui->word1Btn, ui->word2Btn, ui->word3Btn, ui->word4Btn, ui->word5Btn};
+
+  for (QAbstractButton *button : suggestionButtons) {
+    connect(button, &QAbstractButton::clicked, this,
+            [this, button]() { applySuggestion(button->text()); });
+  }
 }
 
 MainWindow::~MainWindow() { delete ui; }
 
-void MainWindow::on_autocorrectRB_toggled(bool checked) {
+void MainWindow::on_autocompleteRB_toggled(bool checked) {
   // Ensure uncessary widgets are hidden
   ui->checkerLabel->setHidden(true);
-  ui->statusLabel->setHidden(true);
   ui->currentWrdcheck->setHidden(true);
   ui->nextBtn->setHidden(true);
   ui->prvBtn->setHidden(true);
@@ -46,6 +55,8 @@ void MainWindow::on_autocorrectRB_toggled(bool checked) {
 
   // Show necessary widgets
   ui->suggestionGBox->setVisible(true);
+  ui->statusLabel->clear();
+  ui->statusLabel->setVisible(true);
 }
 
 void MainWindow::on_checkspellRB_toggled(bool checked) {
@@ -59,7 +70,19 @@ void MainWindow::on_checkspellRB_toggled(bool checked) {
   ui->chkBtn->setVisible(true);
 }
 
-void MainWindow::handleIncomplete(const QString &text) {}
+void MainWindow::handleIncomplete(const QString &text) {
+  if(!ui->autocompleteRB->isChecked()){
+    return;
+  }
+  if(text.isEmpty() or text.endsWith(' ')){
+    ui->statusLabel->setText("Nothing to check yet"); 
+    showSuggestions({});
+    return;
+  }
+
+  std::string currentWord = text.section(' ', -1).toStdString();
+  showSuggestions(checker_->getSuggestions(currentWord));
+}
 
 void MainWindow::on_actionAdd_new_Word_triggered() {
   AddWord *AW = new AddWord(checker_, this);
@@ -94,6 +117,10 @@ void MainWindow::on_chkBtn_clicked() {
 
     // Update dictionary
   }
+  else{
+    ui->statusLabel->setText("There's nothing to check");
+    showSuggestions({});
+  }
 }
 
 void MainWindow::on_prvBtn_clicked() {
@@ -112,6 +139,9 @@ void MainWindow::on_nextBtn_clicked() {
 }
 
 void MainWindow::displayCheckResults() {
+  // Hide suggestion buttons
+  showSuggestions({});
+
   // Check if input is valid
   int count =
       static_cast<int>(std::min(userWords.size(), checkResult.words.size()));
@@ -120,12 +150,6 @@ void MainWindow::displayCheckResults() {
   // Allow user to traverse results while not breaking logic
   ui->prvBtn->setVisible(valid and resultIndex > 0);
   ui->nextBtn->setVisible(valid and resultIndex + 1 < count);
-
-  // Set up suggestion buttons
-  QAbstractButton *buttons[] = {ui->word1Btn, ui->word2Btn, ui->word3Btn,
-                                ui->word4Btn, ui->word5Btn};
-  for(auto *button: buttons)
-    button->setVisible(false);
 
   // Display status only if a result is valid to check
   if (!valid){
@@ -145,9 +169,29 @@ void MainWindow::displayCheckResults() {
                              QString::fromStdString(crrntResult.preferred));
   } else if (crrntResult.status == WordStatus::Unknown) {
     ui->statusLabel->setText("The word is: unknown");
-    for(std::size_t i = 0; i < 3 and i < crrntResult.suggestions.size(); i++){
-      buttons[i]->setText(QString::fromStdString(crrntResult.suggestions[i].word));
-      buttons[i]->setVisible(true);
-    }
+    ui->suggestionGBox->setVisible(true);
+    showSuggestions(crrntResult.suggestions);
+  }
+}
+
+void MainWindow::showSuggestions(const std::vector<Suggestion> & suggestions){
+  // Set up suggestion buttons
+  QAbstractButton *buttons[] = {ui->word1Btn, ui->word2Btn, ui->word3Btn,
+                                ui->word4Btn, ui->word5Btn};
+  for (std::size_t i = 0; i < std::size(buttons); ++i){
+    bool hasSuggestion = i < suggestions.size();
+    buttons[i]->setVisible(hasSuggestion);
+    if(hasSuggestion)
+      buttons[i]->setText(QString::fromStdString(suggestions[i].word));
+  }     
+}
+
+void MainWindow::applySuggestion(const QString &word){
+  if(ui->autocompleteRB->isChecked()){
+    // Replace the unfinished word with chosen suggestion
+    QString text = ui->usrInputLE->text();
+    int lastSpace = text.lastIndexOf(' ');
+    ui->usrInputLE->setText(text.left(lastSpace + 1)+ word + " ");
+    return;
   }
 }

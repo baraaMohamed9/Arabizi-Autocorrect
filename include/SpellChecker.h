@@ -53,7 +53,7 @@ struct LoadResult {
 struct AutocompleteResult {
     bool valid;
     std::string error;
-    std::vector <std::string> words;
+    std::vector <std::string> words; // Suggestions for potential words
 };
 
 // TODO: Add top-of-class comment explaining what SpellChecker represents and its responsibilities (A2-R37)

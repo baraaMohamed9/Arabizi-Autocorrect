@@ -3,6 +3,7 @@
 
 #include "SpellChecker.h"
 #include <QMainWindow>
+#include <qstatusbar.h>
 #include <sstream>
 
 QT_BEGIN_NAMESPACE
@@ -18,11 +19,9 @@ public:
   explicit MainWindow(SpellChecker* &checker, QWidget *parent = nullptr);
   ~MainWindow() override;
 
-  void displayCheckResults();
-
 private slots:
 
-  void on_autocorrectRB_toggled(bool checked);
+  void on_autocompleteRB_toggled(bool checked);
 
   void on_checkspellRB_toggled(bool checked);
 
@@ -40,11 +39,16 @@ private slots:
 
   void on_nextBtn_clicked();
 
+  void applySuggestion(const QString& word);
+
 private:
   Ui::MainWindow *ui;
   SpellChecker * checker_;
   SentenceResult checkResult;
   std::vector<std::string> userWords;
   int resultIndex= 0;
+
+  void displayCheckResults();
+  void showSuggestions(const std::vector<Suggestion> &suggestions);
 };
 #endif // MAINWINDOW_H

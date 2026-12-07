@@ -14,7 +14,7 @@
   The hash table is responsible for: storing all entries, inserting them, deleting them, finding the best match
   either by: 1.exact result 2. normalized form
   Exact result is useful for finding a very particular word
-  Find by normalized form is useful for finding suggestions for auto correct and spell checking
+  Find by normalized form is useful for finding suggestions for auto complete and spell checking
   
   The table expands itself once the load factor is or exceeds 70% and resizes based on the next closest prime number
   to the previous size

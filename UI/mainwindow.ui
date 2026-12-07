@@ -49,7 +49,7 @@
       <string>Check Spelling</string>
      </property>
     </widget>
-    <widget class="QRadioButton" name="autocorrectRB">
+    <widget class="QRadioButton" name="autocompleteRB">
      <property name="geometry">
       <rect>
        <x>210</x>
@@ -59,7 +59,7 @@
       </rect>
      </property>
      <property name="text">
-      <string>Auto Correct</string>
+      <string>Auto Complete</string>
      </property>
     </widget>
    </widget>
