@@ -34,6 +34,8 @@ private slots:
 
   void on_actionChange_Spelling_triggered();
 
+  void on_actionTable_Stats_triggered();
+
   void on_chkBtn_clicked();
 
   void on_prvBtn_clicked();

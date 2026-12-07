@@ -5,6 +5,7 @@
 #include <cstddef>
 #include <istream>
 #include <iterator>
+#include <QMessageBox>
 #include <qabstractbutton.h>
 #include <qlineedit.h>
 #include <sstream>
@@ -151,3 +152,23 @@ void MainWindow::displayCheckResults() {
     }
   }
 }
+void MainWindow::on_actionTable_Stats_triggered()
+{
+  const TableStats stats = checker_->getTableStats();
+  const QString message =
+      QStringLiteral("wordCount: %1\n"
+                     "tableSize: %2\n"
+                     "loadFactor: %3\n"
+                     "totalCollisions: %4\n"
+                     "maxProbes: %5\n"
+                     "avgProbes: %6")
+          .arg(QString::number(stats.wordCount))
+          .arg(QString::number(stats.tableSize))
+          .arg(QString::number(stats.loadFactor, 'g', 15))
+          .arg(QString::number(stats.totalCollisions))
+          .arg(QString::number(stats.maxProbes))
+          .arg(QString::number(stats.avgProbes, 'g', 15));
+
+  QMessageBox::information(this, tr("Table Stats"), message);
+}
+
