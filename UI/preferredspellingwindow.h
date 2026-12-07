@@ -2,6 +2,7 @@
 #define PREFERREDSPELLINGWINDOW_H
 
 #include <QDialog>
+#include "SpellChecker.h"
 
 namespace Ui {
 class PreferredSpellingWindow;
@@ -12,11 +13,12 @@ class PreferredSpellingWindow : public QDialog
     Q_OBJECT
 
 public:
-    explicit PreferredSpellingWindow(QWidget *parent = nullptr);
+    explicit PreferredSpellingWindow(SpellChecker* &checker, QWidget *parent = nullptr);
     ~PreferredSpellingWindow();
 
 private:
     Ui::PreferredSpellingWindow *ui;
+    SpellChecker * checker_;
 };
 
 #endif // PREFERREDSPELLINGWINDOW_H

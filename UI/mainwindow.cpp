@@ -67,12 +67,12 @@ void MainWindow::on_actionAdd_new_Word_triggered() {
 }
 
 void MainWindow::on_actionDelete_Word_triggered() {
-  DeleteWordWindow *DW = new DeleteWordWindow(this);
+  DeleteWordWindow *DW = new DeleteWordWindow(checker_, this);
   DW->show();
 }
 
 void MainWindow::on_actionChange_Spelling_triggered() {
-  PreferredSpellingWindow *PS = new PreferredSpellingWindow(this);
+  PreferredSpellingWindow *PS = new PreferredSpellingWindow(checker_, this);
   PS->show();
 }
 
