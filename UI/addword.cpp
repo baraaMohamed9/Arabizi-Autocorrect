@@ -16,7 +16,7 @@ AddWord::~AddWord()
     delete ui;
 }
 
-void AddWord::on_pushButton_clicked()
+void AddWord::on_addBtn_clicked()
 {
     std::string word = ui->inputLE->text().toStdString();
 
@@ -30,6 +30,5 @@ void AddWord::on_pushButton_clicked()
     auto result = checker_->addWord(word);
 
     ui->msgLabel->setText(QString::fromStdString(result.message));
-
 }
 
