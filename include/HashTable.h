@@ -41,10 +41,14 @@ struct TableStats {
     double avgProbes;
 };
 
-// TODO: Add top-of-class comment explaining what HashTable represents and its responsibilities (A2-R37)
+/*
+This is the hash table class that stores the words of the table and do hashing-related
+operations on it (inserting\removing\getting status\etc.)
+You may refer to the signatures of the functions for further understanding of the responsibilities.
+*/
 class HashTable {
 public:
-    explicit HashTable(int initialSize = 503);
+    explicit HashTable(int initialSize = 503); //503 is a defualt size. It is the next prime to 500.
 
     bool insert (const DictEntry& entry);
     bool remove (const std::string& preferred, const std::string& normalized);
@@ -62,7 +66,7 @@ private:
     long collisions_ = 0;
 
     int hash (const std::string& key) const;
-    int nextPrime (int n) const;
+    int nextPrime (int n) const; //To get the next prime when we resize
     void resize ();
 };
 

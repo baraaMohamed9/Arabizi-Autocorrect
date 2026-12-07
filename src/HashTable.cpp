@@ -174,7 +174,7 @@ TableStats HashTable::getStats() const
     return tableStats;
 }
 
-// 
+// Hashing
 int HashTable::hash (const std::string& key) const
 {
     unsigned long long hash = 0;

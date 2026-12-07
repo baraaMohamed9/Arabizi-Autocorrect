@@ -6,6 +6,7 @@
 
 // Validates whether this is one single word or not
 // in order to avoid adding two words into one entry
+// or dealing with invalid input
 bool SpellChecker::isValidSingleWord(const std::string& s) {
     if (s.empty())
         return false;
@@ -32,15 +33,15 @@ bool SpellChecker::isValidSingleWord(const std::string& s) {
 }
 
 void finalizeToken (std::string& current, std::vector <std::string>& tokens) {
-    while (!current.empty() && current.front() == '\'')
+    while (!current.empty() && current.front() == '\'') //If the first char is '
         current.erase(0, 1);
-    while (!current.empty() && current.back() == '\'')
+    while (!current.empty() && current.back() == '\'') //If the last char is '
         current.pop_back();
 
     if (current.empty())
         return;
 
-    bool hasNonDigit = false;
+    bool hasNonDigit = false; //If the word consists of only numbers (ex: 2026)
 
     for (char c : current) {
         if (!std::isdigit(static_cast<unsigned char>(c))) {
@@ -244,7 +245,7 @@ OpStatus SpellChecker::addWord (const std::string& spelling, int frequency)
     if (!isValidSingleWord(spelling))
         return {false, "The word has to be a single valid token."};
 
-    std::string low = "";
+    std::string low = ""; //All our work is done with lowercased entries and words.
     for (char raw : spelling) {
         char c = std::tolower(static_cast<unsigned char>(raw));
         low += c;
@@ -377,7 +378,7 @@ std::vector <std::string> SpellChecker::tokenize (const std::string& line)
 
     unsigned char c = static_cast<unsigned char>(raw);
 
-    if (std::isalnum(c) || raw == '\'')
+    if (std::isalnum(c) || raw == '\'') //A word may conatin an internal ' (ex: don't)
         current.push_back(std::tolower(c));
     else
         finalizeToken(current, tokens);
