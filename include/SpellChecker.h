@@ -19,18 +19,21 @@ struct Suggestion {
     int score;
 };
 
+//The result of a word checker
 struct WordResult {
-    std::string token;
+    std::string token; //The word itself
     WordStatus status;
     std::string preferred;
     std::vector <Suggestion> suggestions;
 };
 
+//The result of checking a sentence
 struct SentenceResult {
     std::string text;
     std::vector <WordResult> words;
 };
 
+//The result of checking a file
 struct FileCheckResult {
     bool opened;
     std::string error;
@@ -43,10 +46,11 @@ struct OpStatus {
     std::string message;
 };
 
+//The result of loading a file
 struct LoadResult {
-    bool ok;
-    int loaded;
-    int skippedCount;
+    bool ok; //For successful loading
+    int loaded; //How many words were loaded successfully
+    int skippedCount; //How many words were skipped for inapplicability (ex: if its frequncy < 1)
     std::string error;
 };
 
@@ -56,7 +60,13 @@ struct AutocompleteResult {
     std::vector <std::string> words; // Suggestions for potential words
 };
 
-// TODO: Add top-of-class comment explaining what SpellChecker represents and its responsibilities (A2-R37)
+/*
+This class is responsible for the operations related to the dictionaty
+and the spelling functionalities. It saves\loads the file, allows cheking
+sentences/files, getting suggestions, autocompleting, adding/deleting/updating,
+and the necessary implementations for the core job of sorting/normalizing/
+tokenizing (divide a sentence into valid words to check)
+*/
 class SpellChecker {
 public:
 
