@@ -237,6 +237,8 @@
     <addaction name="actionDelete_Word"/>
     <addaction name="separator"/>
     <addaction name="actionChange_Spelling"/>
+    <addaction name="separator"/>
+    <addaction name="actionTable_Stats"/>
    </widget>
    <addaction name="menuEdit"/>
   </widget>
@@ -254,6 +256,11 @@
   <action name="actionChange_Spelling">
    <property name="text">
     <string>Change Spelling</string>
+   </property>
+  </action>
+  <action name="actionTable_Stats">
+   <property name="text">
+    <string>Table Stats</string>
    </property>
   </action>
  </widget>
