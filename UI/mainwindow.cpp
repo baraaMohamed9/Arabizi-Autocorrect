@@ -5,8 +5,10 @@
 #include <cstddef>
 #include <istream>
 #include <iterator>
+#include <QCoreApplication>
 #include <QFileDialog>
 #include <QMessageBox>
+#include <QDir>
 #include <qabstractbutton.h>
 #include <qlineedit.h>
 #include <sstream>
@@ -221,5 +223,20 @@ void MainWindow::askFile()
 
   resultIndex = 0;
   displayCheckResults();
+}
+
+
+void MainWindow::on_actionSave_new_Dictionary_triggered()
+{
+  const QString dictionaryPath =
+      QDir(QCoreApplication::applicationDirPath())
+          .filePath("data/dictionary.txt");
+  const OpStatus result =
+      checker_->saveDictionary(dictionaryPath.toStdString());
+
+  if (!result.ok) {
+    QMessageBox::critical(this, tr("Save Error"),
+                          QString::fromStdString(result.message));
+  }
 }
 
