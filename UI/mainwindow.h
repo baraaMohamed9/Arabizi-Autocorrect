@@ -37,6 +37,8 @@ private slots:
 
   void on_actionCheck_in_file_triggered();
 
+  void on_actionSave_new_Dictionary_triggered();
+
   void on_chkBtn_clicked();
 
   void on_prvBtn_clicked();
