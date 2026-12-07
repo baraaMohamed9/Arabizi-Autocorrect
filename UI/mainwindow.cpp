@@ -5,7 +5,10 @@
 #include <cstddef>
 #include <istream>
 #include <iterator>
+#include <QCoreApplication>
+#include <QFileDialog>
 #include <QMessageBox>
+#include <QDir>
 #include <qabstractbutton.h>
 #include <qlineedit.h>
 #include <qobject.h>
@@ -214,5 +217,70 @@ void MainWindow::on_actionTable_Stats_triggered()
           .arg(QString::number(stats.avgProbes, 'g', 15));
 
   QMessageBox::information(this, tr("Table Stats"), message);
+}
+
+
+void MainWindow::on_actionCheck_in_file_triggered()
+{
+  askFile();
+}
+
+void MainWindow::askFile()
+{
+  const QString filePath =
+      QFileDialog::getOpenFileName(this, tr("Check a file"), QString(),
+                                   tr("Text files (*.txt);;All files (*)"));
+  if (filePath.isEmpty()) {
+    return;
+  }
+
+  const FileCheckResult fileResult =
+      checker_->checkFile(filePath.toStdString());
+  if (!fileResult.opened) {
+    QMessageBox::critical(this, tr("File Error"),
+                           QString::fromStdString(fileResult.error));
+    return;
+  }
+
+  checkResult = {};
+  userWords.clear();
+  for (const SentenceResult &sentence : fileResult.sentences) {
+    for (const WordResult &word : sentence.words) {
+      userWords.push_back(word.token);
+      checkResult.words.push_back(word);
+    }
+  }
+
+  ui->suggestionGBox->setHidden(true);
+  ui->checkerLabel->setVisible(true);
+  ui->currentWrdcheck->setVisible(true);
+  ui->statusLabel->setVisible(true);
+
+  if (checkResult.words.empty()) {
+    resultIndex = 0;
+    ui->currentWrdcheck->clear();
+    ui->prvBtn->setHidden(true);
+    ui->nextBtn->setHidden(true);
+    ui->statusLabel->setText(tr("No words to check in this file."));
+    return;
+  }
+
+  resultIndex = 0;
+  displayCheckResults();
+}
+
+
+void MainWindow::on_actionSave_new_Dictionary_triggered()
+{
+  const QString dictionaryPath =
+      QDir(QCoreApplication::applicationDirPath())
+          .filePath("data/dictionary.txt");
+  const OpStatus result =
+      checker_->saveDictionary(dictionaryPath.toStdString());
+
+  if (!result.ok) {
+    QMessageBox::critical(this, tr("Save Error"),
+                          QString::fromStdString(result.message));
+  }
 }
 

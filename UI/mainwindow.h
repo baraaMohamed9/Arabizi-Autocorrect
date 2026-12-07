@@ -35,6 +35,8 @@ private slots:
 
   void on_actionTable_Stats_triggered();
 
+  void on_actionCheck_in_file_triggered();
+
   void on_chkBtn_clicked();
 
   void on_prvBtn_clicked();
@@ -44,6 +46,8 @@ private slots:
   void applySuggestion(const QString& word);
 
 private:
+  void askFile();
+
   Ui::MainWindow *ui;
   SpellChecker * checker_;
   SentenceResult checkResult;
