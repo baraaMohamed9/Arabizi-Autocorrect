@@ -1,4 +1,8 @@
 /*
+Members:
+1- Baraa Mohamed (Id: 900254782)
+2- Magdoleen Matthias (Id: 900255095)
+-------------------------------------------
 A short overview:
 Arabizi autocorrect is a project dealing with franko (Arabic-English) writing.
 It cosists of a hash table (HashTable.h/.cpp) that stores structs of words 
