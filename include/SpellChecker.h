@@ -81,8 +81,9 @@ public:
     static std::vector <std::string> tokenize (const std::string& line);
 
 private:
-    static void sortSuggestions (std::vector <Suggestion>& v);
-    static void sortEntriesByFrequency (std::vector <DictEntry>& v);
+    static bool isValidSingleWord(const std::string& s);
+    static void sortSuggestions(std::vector<Suggestion>& v);
+    static void sortEntriesByFrequency(std::vector<DictEntry>& v);
 
     HashTable table_;
 };
