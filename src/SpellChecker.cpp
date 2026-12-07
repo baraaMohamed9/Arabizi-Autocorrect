@@ -6,7 +6,7 @@
 
 // Validates whether this is one single word or not
 // in order to avoid adding two words into one entry
-bool isValidSingleWord(const std::string& s) {
+bool SpellChecker::isValidSingleWord(const std::string& s) {
     if (s.empty())
         return false;
 
@@ -156,14 +156,29 @@ OpStatus SpellChecker::saveDictionary (const std::string& path) const
 
 std::vector <Suggestion> SpellChecker::getSuggestions (const std::string& token) const
 {
-    std::vector <DictEntry> entries = table_.getAllEntries();
+    std::vector<DictEntry> entries = table_.getAllEntries();
     std::string normInput = normalize(token);
-    std::vector <Suggestion> candidates;
 
+    std::string lowInput = "";
+    for (char raw : token)
+        lowInput += std::tolower(static_cast<unsigned char>(raw));
+
+    //If the word is too short, distance of 1 fits better; otherwise, it is 2
+    int maxDist = (normInput.size() <= 3) ? 1 : 2;
+
+    std::vector<Suggestion> candidates;
     for (const DictEntry& entry : entries) {
-        int score = editDistance(normInput, entry.normalizedForm);
-        if (score <= 2)
-            candidates.push_back({entry.preferredSpelling, entry.frequency, score});
+        int normDist = editDistance(normInput, entry.normalizedForm);
+        if (normDist <= maxDist) {
+            //rawDist calculates the distance needed to move from the word entered to
+            //entry's preferred spelling, while normDist calculates the distance needed to
+            //move from the norm of the word written to the norm of the entry, and
+            //the latter is prioritized (*10) because it understands arabizi and gets the
+            //word closest to the user's input in pronunciation other than just letters.
+            int rawDist = editDistance(lowInput, entry.preferredSpelling);
+            int totalScore = normDist * 10 + rawDist;
+            candidates.push_back({entry.preferredSpelling, entry.frequency, totalScore});
+        }
     }
 
     sortSuggestions (candidates);
