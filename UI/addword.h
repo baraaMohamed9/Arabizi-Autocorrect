@@ -17,7 +17,7 @@ public:
     ~AddWord();
 
 private slots:
-    void on_pushButton_clicked();
+    void on_addBtn_clicked();
 
 private:
     Ui::AddWord *ui;

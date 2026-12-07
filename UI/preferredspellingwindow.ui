@@ -13,31 +13,11 @@
   <property name="windowTitle">
    <string>Dialog</string>
   </property>
-  <widget class="QComboBox" name="comboBox">
+  <widget class="QPushButton" name="confirmBtn">
    <property name="geometry">
     <rect>
-     <x>50</x>
-     <y>90</y>
-     <width>271</width>
-     <height>32</height>
-    </rect>
-   </property>
-  </widget>
-  <widget class="QComboBox" name="comboBox_2">
-   <property name="geometry">
-    <rect>
-     <x>50</x>
-     <y>170</y>
-     <width>271</width>
-     <height>32</height>
-    </rect>
-   </property>
-  </widget>
-  <widget class="QPushButton" name="pushButton">
-   <property name="geometry">
-    <rect>
-     <x>130</x>
-     <y>230</y>
+     <x>140</x>
+     <y>180</y>
      <width>107</width>
      <height>33</height>
     </rect>
@@ -50,7 +30,7 @@
    <property name="geometry">
     <rect>
      <x>40</x>
-     <y>60</y>
+     <y>30</y>
      <width>131</width>
      <height>24</height>
     </rect>
@@ -63,13 +43,46 @@
    <property name="geometry">
     <rect>
      <x>40</x>
-     <y>140</y>
+     <y>110</y>
      <width>291</width>
      <height>24</height>
     </rect>
    </property>
    <property name="text">
     <string>Choose a new preferred spelling:</string>
+   </property>
+  </widget>
+  <widget class="QLineEdit" name="oldwordLE">
+   <property name="geometry">
+    <rect>
+     <x>40</x>
+     <y>60</y>
+     <width>311</width>
+     <height>32</height>
+    </rect>
+   </property>
+  </widget>
+  <widget class="QLineEdit" name="newwordLE">
+   <property name="geometry">
+    <rect>
+     <x>40</x>
+     <y>140</y>
+     <width>311</width>
+     <height>32</height>
+    </rect>
+   </property>
+  </widget>
+  <widget class="QLabel" name="msgLabel">
+   <property name="geometry">
+    <rect>
+     <x>50</x>
+     <y>230</y>
+     <width>291</width>
+     <height>24</height>
+    </rect>
+   </property>
+   <property name="text">
+    <string/>
    </property>
   </widget>
  </widget>
