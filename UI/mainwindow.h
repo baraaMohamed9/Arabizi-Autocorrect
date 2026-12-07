@@ -18,8 +18,6 @@ public:
   explicit MainWindow(SpellChecker* &checker, QWidget *parent = nullptr);
   ~MainWindow() override;
 
-  void displayCheckResults();
-
 private slots:
 
   void on_autocorrectRB_toggled(bool checked);
@@ -46,5 +44,8 @@ private:
   SentenceResult checkResult;
   std::vector<std::string> userWords;
   int resultIndex= 0;
+
+  void displayCheckResults();
+  void showSuggestions(const std::vector<Suggestion> &suggestions);
 };
 #endif // MAINWINDOW_H
